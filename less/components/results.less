@@ -1,0 +1,94 @@
+.results {
+    display: grid;
+    gap: @space-3;
+
+    &__title { font-size: 19px; }
+    &__hint { font-size: 14px; }
+    &__more { display: grid; gap: @space-2; }
+    &__list { list-style: none; margin: 0; padding: 0; display: grid; gap: @space-3; }
+}
+
+.route-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 14px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: @radius;
+    background: @color-dark;
+    color: @color-paper;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+
+    &:hover { transform: translateY(-2px); box-shadow: @shadow-card; }
+    &:focus-visible { outline-color: @color-accent; }
+    &[aria-pressed='true'] { box-shadow: inset 0 0 0 3px @color-accent; }
+
+    &__gauge {
+        grid-row: span 4;
+        position: relative;
+        width: 64px;
+        height: 64px;
+        svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+    }
+
+    &__gauge-track { fill: none; stroke: @color-dark-line; stroke-width: 7; }
+    &__gauge-value { fill: none; stroke: @color-accent; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .9s @ease-snap; }
+
+    &__score {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: @font-display;
+        font-weight: 800;
+        font-size: 20px;
+    }
+
+    &__title { font-family: @font-display; font-weight: 800; font-size: 16px; }
+
+    &__stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 12px;
+        font-size: 13px;
+        color: @color-muted-dark;
+        b { color: @color-paper; font-weight: 700; }
+    }
+
+    &__bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+
+    &__note { font-size: 12.5px; color: @color-accent; }
+
+    // Plain fastest route, shown only for comparison.
+    &--baseline { background: @color-dark-soft; }
+    &--baseline &__note { color: @color-muted-dark; }
+    &--baseline &__gauge-value { stroke: @color-muted-dark; }
+}
+
+.fun-bar {
+    display: grid;
+    gap: 3px;
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: @color-muted-dark;
+
+    &__track { height: 4px; border-radius: 2px; background: @color-dark-line; overflow: hidden; }
+    &__fill { display: block; height: 100%; background: @color-accent; transform-origin: left; }
+}
+
+.results__legend {
+    font-size: 13px;
+    color: @color-muted;
+
+    summary { cursor: pointer; font-weight: 700; color: @color-ink; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 8px 0; }
+    dt { font-weight: 700; color: @color-ink; }
+    dd { margin: 0; }
+    p { margin: 0; }
+}
+
+.detail__added { margin: 4px 0 0; font-size: 13px; color: @color-muted; }

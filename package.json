@@ -1,0 +1,17 @@
+{
+  "name": "mototrips",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Build pipeline for Moto Trips (Less -> CSS, JS minify).",
+  "scripts": {
+    "css": "lessc --clean-css less/app.less public/assets/css/app.css",
+    "js": "terser public/assets/js/src/ui.js -c -m -o public/assets/js/ui.js && terser public/assets/js/src/app.js -c -m -o public/assets/js/app.js && terser public/assets/js/src/trip.js -c -m -o public/assets/js/trip.js",
+    "build": "npm run css && npm run js"
+  },
+  "devDependencies": {
+    "less": "^4.2.0",
+    "less-plugin-clean-css": "^1.6.0",
+    "terser": "^5.36.0"
+  }
+}

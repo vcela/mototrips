@@ -1,0 +1,19 @@
+@font-path: '../fonts';
+
+.ff(@family, @file, @weight, @style: normal) {
+    @font-face {
+        font-family: @family;
+        font-style: @style;
+        font-weight: @weight;
+        font-display: swap;
+        src: url('@{font-path}/@{file}.woff2') format('woff2');
+    }
+}
+
+.ff('Montserrat', 'montserrat-v31-latin_latin-ext-regular', 400);
+.ff('Montserrat', 'montserrat-v31-latin_latin-ext-500', 500);
+.ff('Montserrat', 'montserrat-v31-latin_latin-ext-600', 600);
+.ff('Montserrat', 'montserrat-v31-latin_latin-ext-700', 700);
+.ff('Montserrat Alternates', 'montserrat-alternates-v18-latin_latin-ext-800', 800);
+.ff('Lora', 'lora-v37-latin_latin-ext-500italic', 500, italic);
+.ff('Caveat', 'caveat-v23-latin_latin-ext-600', 600);

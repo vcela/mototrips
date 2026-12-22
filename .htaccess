@@ -1,0 +1,15 @@
+# Only for the layout where the whole project sits in <docroot>/mototrips/ (e.g. uploaded as is by FTP):
+# every request goes to public/, so app code, .env and data files are never served.
+# Not needed when only public/ is uploaded to <docroot>/mototrips/ (see DEPLOY.md).
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /mototrips/
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

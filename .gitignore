@@ -1,0 +1,51 @@
+# secrets & local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+app-root.php
+
+# dependencies & build
+/node_modules/
+/vendor/
+
+# runtime
+/storage/cache/*
+/storage/logs/*
+/storage/sessions/*
+/storage/dataset/*
+!/storage/**/.gitkeep
+*.log
+# DB-IP Lite country database, download from db-ip.com (see DEPLOY.md)
+*.mmdb
+
+# OSM import data
+/tools/osm-import/data/
+/tools/osm-import/out/
+/tools/osm-import/.venv/
+.venv/
+*.osm.pbf
+*.pickle
+__pycache__/
+
+# db dumps, backups & archives (an old .tar.gz here contains .env.local)
+*.sql.gz
+*.tar.gz
+*.zip
+*.bak
+/backups/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# internal plan, outdated
+/PLAN.md
+
+# Claude Code local settings
+.claude/

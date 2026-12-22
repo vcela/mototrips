@@ -1,0 +1,179 @@
+// Statistiky: the same pieces as in the administration of Andyho cestopisy.
+// The two chart colours passed the dataviz validator on the white panel.
+
+:root {
+    --st-first: #c9780a;
+    --st-first-soft: rgba(201, 120, 10, .14);
+    --st-second: #2f6fb5;
+}
+
+.st-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+
+    .form__help { margin: 0; }
+}
+
+.st-subtitle {
+    margin: 34px 0 14px;
+    font-family: @font-display;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.st-kpis {
+    display: grid;
+    margin-bottom: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media (min-width: 900px) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    .stat { display: grid; align-content: start; gap: 4px; padding: 16px 18px; background: @color-white; border-radius: @radius-sm; box-shadow: inset 0 0 0 1px @color-line; }
+    .stat__value { font-family: @font-display; font-weight: 800; font-size: clamp(20px, 2.3vw, 28px); line-height: 1.15; }
+    .stat__label { font-size: 13px; font-weight: 600; }
+    .st-delta { font-size: 13px; }
+}
+
+.st-hint { display: block; font-size: 11.5px; font-weight: 400; }
+
+.st-grid {
+    display: grid;
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 22px;
+
+    > .st-panel { min-width: 0; margin: 0; }
+
+    @media (min-width: 1000px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    &--thirds {
+        @media (min-width: 1000px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+}
+
+.st-scroll { overflow-x: auto; }
+
+.st-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+
+    th, td {
+        padding: 8px 0;
+        border-bottom: 1px solid @color-line;
+        font-weight: 400;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    td { padding-left: 14px; }
+
+    thead th {
+        padding: 0 0 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: @color-muted;
+
+        & + th { padding-left: 14px; }
+    }
+
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody th { min-width: 130px; overflow-wrap: anywhere; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: @color-accent-deep; }
+
+    .st-table__num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.st-bar {
+    display: block;
+    width: 100%;
+    height: 4px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: @color-line;
+
+    &__fill { fill: var(--st-first); }
+}
+
+.st-chart {
+    &__legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 7px;
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: @color-muted;
+    }
+
+    &__key {
+        width: 16px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--st-first);
+
+        &--second { margin-left: 12px; background: var(--st-second); }
+    }
+
+    &__svg { display: block; width: 100%; min-width: 620px; height: auto; }
+    &__grid { stroke: @color-line; stroke-width: 1; }
+    &__axis { fill: @color-muted; font-size: 12px; }
+    &__area { fill: var(--st-first-soft); }
+
+    &__line {
+        fill: none;
+        stroke: var(--st-first);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+
+        &--second { stroke: var(--st-second); stroke-dasharray: 5 4; }
+    }
+
+    &__hit { fill: transparent; }
+
+    &__dot {
+        fill: var(--st-first);
+        stroke: @color-white;
+        stroke-width: 2;
+        opacity: 0;
+        pointer-events: none;
+
+        &--second { fill: var(--st-second); }
+    }
+
+    &__point:hover &__dot { opacity: 1; }
+    &__point:hover &__hit { fill: var(--st-first-soft); }
+}
+
+.st-delta {
+    font-family: @font-sans;
+    font-weight: 700;
+    color: @color-muted;
+    &--up { color: #1b7a3d; }
+    &--down { color: @color-danger; }
+}
+
+.st-panel {
+    margin-bottom: 22px;
+    background: @color-white;
+    border-radius: @radius-sm;
+    box-shadow: inset 0 0 0 1px @color-line;
+
+    &__head { padding: 16px 18px 0; }
+    &__title { font-size: 16px; }
+    &__body { padding: 14px 18px 18px; }
+}
+
+.st-more { margin-top: 10px; font-size: 13.5px; summary { cursor: pointer; font-weight: 600; min-height: 32px; } }

@@ -1,0 +1,238 @@
+.page-planner {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.planner {
+    position: relative;
+    height: calc(100vh - @topbar-height);
+    height: calc(100dvh - @topbar-height);
+
+    &__map {
+        position: absolute;
+        inset: 0;
+        z-index: @z-map;
+        background: #e8e6df;
+    }
+}
+
+.panel {
+    position: absolute;
+    z-index: @z-panel;
+    display: flex;
+    flex-direction: column;
+    background: @color-paper;
+    box-shadow: @shadow-card;
+
+    // Mobile: bottom sheet.
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 78%;
+    border-radius: @radius-lg @radius-lg 0 0;
+    transition: transform .35s @ease-snap;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    &--collapsed { transform: translateY(calc(100% - @sheet-peek)); }
+
+    @media (min-width: @bp-md) {
+        top: @space-4;
+        left: @space-4;
+        right: auto;
+        bottom: @space-4;
+        width: @panel-width;
+        max-height: none;
+        border-radius: @radius-lg;
+        transform: none;
+        &--collapsed { transform: none; }
+    }
+
+    &__handle {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        min-height: 32px;
+        padding: 10px 0 6px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        flex: none;
+        @media (min-width: @bp-md) { display: none; }
+    }
+
+    &__grip { width: 44px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, .22); }
+
+    &__intro { font-size: 14px; color: @color-muted; p { @media (max-width: @bp-sm) { display: none; } } }
+    &__title { font-size: 19px; color: @color-ink; margin-bottom: 2px; }
+
+    &__body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: @space-2 @space-4 @space-5;
+        display: grid;
+        gap: @space-5;
+        align-content: start;
+        @media (min-width: @bp-md) { padding: @space-5; }
+    }
+}
+
+.trip-form {
+    display: grid;
+    gap: @space-4;
+
+    &__submit { position: relative; }
+    &__status { font-size: 14px; color: @color-muted; min-height: 1.5em; &:empty { display: none; } }
+    &__status--error { color: @color-danger; font-weight: 600; }
+}
+
+.place-field {
+    position: relative;
+
+    &__row { display: flex; gap: @space-2; }
+    &__input { flex: 1; }
+
+    &__results {
+        position: absolute;
+        z-index: 2;
+        left: 0;
+        right: 0;
+        top: 100%;
+        margin: 4px 0 0;
+        padding: 6px;
+        list-style: none;
+        background: @color-white;
+        border-radius: @radius-sm;
+        box-shadow: @shadow-float;
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    &__option {
+        display: grid;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        line-height: 1.3;
+
+        small { color: @color-muted; font-size: 12.5px; }
+        &:hover, &[aria-selected='true'] { background: @color-info-bg; }
+    }
+}
+
+.target__hint { font-size: 13px; color: @color-muted; margin-top: 4px; }
+
+.prefs {
+    display: grid;
+    gap: 2px;
+
+    &__row {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+        align-items: center;
+        gap: @space-3;
+    }
+
+    &__label { font-weight: 600; font-size: 14px; }
+}
+
+.avoid {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: @space-4;
+    .form__label { width: 100%; }
+}
+
+.map-layers {
+    position: absolute;
+    z-index: @z-float;
+    top: @space-3;
+    right: @space-3;
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    background: rgba(251, 251, 249, .95);
+    border-radius: @radius-sm;
+    box-shadow: @shadow-float;
+    font-size: 13.5px;
+    font-weight: 600;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        cursor: pointer;
+        input { width: 18px; height: 18px; margin: 0; accent-color: @color-ink; }
+    }
+
+    &__legend { display: flex; align-items: center; gap: 3px; margin-top: 4px; }
+    &__legend-label { margin-left: 6px; font-size: 12px; font-weight: 500; color: @color-muted; }
+    &__swatch { width: 22px; height: 5px; border-radius: 3px; }
+    &__swatch--low { background: @color-fun-low; }
+    &__swatch--mid { background: @color-fun-mid; }
+    &__swatch--high { background: @color-fun-high; }
+}
+
+.map-marker {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: @color-ink;
+    color: @color-accent;
+    border: 3px solid @color-white;
+    box-shadow: @shadow-float;
+    font-family: @font-display;
+    font-weight: 800;
+    font-size: 14px;
+
+    span { transform: rotate(45deg); }
+    &--end { background: @color-accent; color: @color-ink; }
+}
+
+.poi-marker {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: @color-white;
+    color: @color-ink;
+    border: 2px solid @color-ink;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+    .icon { width: 15px; height: 15px; }
+    &--highlight { background: @color-accent; }
+}
+
+.leaflet-container { font-family: @font-sans; }
+.leaflet-popup-content-wrapper { border-radius: @radius-sm; }
+.leaflet-popup-content { margin: 12px 16px; line-height: 1.4; font-size: 13.5px; }
+.leaflet-control-attribution { font-size: 11px; }
+
+.map-logo {
+    display: block;
+    margin: 0 0 4px 6px;
+    img { display: block; width: 90px; height: auto; }
+}
+
+.poi-popup {
+    display: grid;
+    gap: 2px;
+    min-width: 190px;
+
+    &__name { font-size: 14px; }
+    &__meta { color: @color-muted; }
+    &__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    &__done { font-weight: 700; }
+    &__links { margin-top: 6px; font-size: 12.5px; color: @color-muted; a { margin-left: 6px; font-weight: 700; } }
+
+    &__photo {
+        margin: 0 0 6px;
+        img { display: block; width: 248px; height: 160px; object-fit: cover; border-radius: @radius-sm; }
+        figcaption { margin-top: 3px; font-size: 10.5px; color: @color-muted; a { color: inherit; } }
+    }
+}
