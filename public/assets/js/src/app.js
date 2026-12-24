@@ -299,7 +299,7 @@
                     items = (await api('/geocode?q=' + encodeURIComponent(q))).items;
                     cursor = -1;
                     render();
-                } catch (e) { items = []; render(); }
+                } catch (e) { items = []; render(); status(e.message, true); }
             }, 300);
         });
         input.addEventListener('keydown', (e) => {
@@ -346,9 +346,26 @@
 
     target.addEventListener('input', updateTarget);
 
-    // What the rider used last time (logged in only).
+    function formSettings() {
+        return {
+            mode: mode(),
+            target_type: form.querySelector('input[name="target_type"]:checked').value,
+            target_value: parseFloat(target.value),
+            prefs: { curves: +$('#pref-curves').value, hills: +$('#pref-hills').value, views: +$('#pref-views').value },
+            avoid: $$('input[name="avoid"]:checked', form).map((i) => i.value),
+        };
+    }
+
+    // The last plan kept in this browser: { settings, routes, selected, lastReq, base }.
+    function loadPlan() {
+        try { return JSON.parse(localStorage.getItem(window.MT.PLAN_KEY)); } catch (e) { return null; }
+    }
+
+    const plan = loadPlan();
+
+    // What the rider used last time: in this browser, otherwise on the account.
     function applySettings() {
-        const s = root.dataset.settings ? JSON.parse(root.dataset.settings) : null;
+        const s = (plan && plan.settings) || (root.dataset.settings ? JSON.parse(root.dataset.settings) : null);
         if (!s) { return; }
         const check = (name, value) => {
             const input = form.querySelector(`input[name="${name}"][value="${value}"]`);
@@ -362,7 +379,11 @@
         $('.place-field[data-role="end"]').hidden = mode() !== 'a2b';
         if (s.start) {
             setPoint('start', s.start.lat, s.start.lng, s.start.label);
-            map.setView([s.start.lat, s.start.lng], 10);
+            map.setView([s.start.lat, s.start.lng], 10, { animate: false }); // an animation would end after restoreRoutes() and override its view
+        }
+        if (s.end && mode() === 'a2b') {
+            setPoint('end', s.end.lat, s.end.lng, s.end.label);
+            state.active = 'start';
         }
     }
 
@@ -386,16 +407,11 @@
         if (!state.start) { status('Nejdřív vyber start: hledej, použij polohu nebo klikni do mapy.', true); $('#start-input').focus(); return; }
         if (mode() === 'a2b' && !state.end) { status('Vyber ještě cíl.', true); $('#end-input').focus(); return; }
 
-        const body = {
-            mode: mode(),
+        const body = Object.assign(formSettings(), {
             start: state.start,
             start_label: $('#start-input').value === MY_PLACE ? '' : $('#start-input').value,
             end: mode() === 'a2b' ? state.end : null,
-            target_type: form.querySelector('input[name="target_type"]:checked').value,
-            target_value: parseFloat(target.value),
-            prefs: { curves: +$('#pref-curves').value, hills: +$('#pref-hills').value, views: +$('#pref-views').value },
-            avoid: $$('input[name="avoid"]:checked', form).map((i) => i.value),
-        };
+        });
 
         submit.setAttribute('aria-busy', 'true');
         submit.disabled = true;
@@ -509,7 +525,7 @@
         if (btn) { selectRoute(Number(btn.dataset.i), true); }
     });
 
-    function selectRoute(i, fit) {
+    function selectRoute(i, fit, animate = true) {
         state.selected = i;
         routeLayer.clearLayers();
         extrasLayer.clearLayers();
@@ -525,7 +541,7 @@
         renderDetail(r, i);
         if (fit) {
             const wide = window.matchMedia('(min-width: 900px)').matches;
-            map.fitBounds(L.latLngBounds(r.latlngs), { paddingTopLeft: wide ? [430, 30] : [20, 20], paddingBottomRight: wide ? [30, 30] : [20, 200] });
+            map.fitBounds(L.latLngBounds(r.latlngs), { animate, paddingTopLeft: wide ? [430, 30] : [20, 20], paddingBottomRight: wide ? [30, 30] : [20, 200] });
         }
     }
 
@@ -639,6 +655,64 @@
         note.innerHTML = `Kdo má <a href="${esc(r.url)}">odkaz na trasu</a>, uvidí ji celou i s místem startu.${LOGGED ? ' Najdeš ji i v Mých trasách.' : ''}`;
         box.append(note);
     }
+
+    // ---------------------------------------------------------------- last plan in this browser
+
+    // "Moje poloha" is kept as coordinates: next time the rider may be somewhere else.
+    function pointWithLabel(role) {
+        const label = $('#' + role + '-input').value;
+        return state[role] && Object.assign({ label: label === MY_PLACE ? '' : label }, state[role]);
+    }
+
+    function serializePlan() {
+        return JSON.stringify({
+            settings: Object.assign(formSettings(), { start: pointWithLabel('start'), end: pointWithLabel('end') }),
+            routes: state.routes.map((r) => Object.assign({}, r, { latlngs: undefined })),
+            selected: state.selected,
+            lastReq: state.lastReq,
+            base: state.base,
+        });
+    }
+
+    function restoreRoutes() {
+        if (!plan || !Array.isArray(plan.routes) || !plan.routes.length) { return; }
+        const savedTrips = JSON.parse(root.dataset.savedTrips || '{}');
+        try {
+            state.routes = plan.routes.map((r) => {
+                // The account decides what is saved: the trip may have been deleted, or saved right after registering.
+                const savedUrl = savedTrips[r.id] || null;
+                return Object.assign(r, { latlngs: decodePolyline(r.geometry), savedUrl, url: LOGGED ? savedUrl : r.url });
+            });
+            state.lastReq = plan.lastReq;
+            state.base = plan.base;
+            renderResults();
+            selectRoute(state.routes[plan.selected] ? plan.selected : 0, true, false);
+            $('#results').scrollIntoView({ block: 'start' });
+        } catch (e) { // a plan from an older version of the planner
+            state.routes = [];
+            state.selected = -1;
+            routeLayer.clearLayers();
+            extrasLayer.clearLayers();
+            $('#results').hidden = true;
+            $('#detail').hidden = true;
+        }
+    }
+
+    restoreRoutes();
+    let storedPlan = serializePlan();
+
+    // Written on leaving, and only when something changed, so an idle tab does not overwrite a newer plan.
+    function storePlan() {
+        const now = serializePlan();
+        if (now === storedPlan || window.MT.forgetPlan) { return; }
+        try {
+            localStorage.setItem(window.MT.PLAN_KEY, now);
+            storedPlan = now;
+        } catch (e) { /* storage is off or full */ }
+    }
+
+    window.addEventListener('pagehide', storePlan);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { storePlan(); } });
 
     // ---------------------------------------------------------------- mobile sheet
 

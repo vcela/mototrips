@@ -15,6 +15,7 @@ $jsonLd = ['@type' => 'WebPage', 'name' => 'Soukromí v Moto Trips', 'url' => ab
             <li>Start, cíl a nastavení trasy se odešlou na server, aby šla trasa spočítat. Souřadnice bodů trasy dostane služba openrouteservice, hledaný text adresy Mapy.com. Tvoje jméno ani IP adresu přitom nedostanou.</li>
             <li>Mapové podklady a fotky míst načítá tvůj prohlížeč přímo z Mapy.com a Wikimedia Commons, ty tedy tvoji IP adresu vidí.</li>
             <li>Vygenerovaná trasa se na serveru drží jeden den, výpočty tras v mezipaměti 7 dní. Nejsou spojené s tebou.</li>
+            <li>Poslední zadání a vygenerované trasy, včetně místa startu, si pamatuje tvůj prohlížeč v tomhle zařízení (localStorage), aby na tebe v plánovači počkaly. Nahradí je další výlet a smažou se odhlášením, tlačítkem „Zapomenout nastavení“ v profilu nebo vymazáním dat webu v prohlížeči.</li>
             <li>Kvůli dennímu limitu se počítá počet výpočtů z jednoho připojení. Místo IP adresy se ukládá její otisk.</li>
             <li>Tlačítko „Moje poloha“ se tě na polohu nejdřív zeptá.</li>
         </ul>

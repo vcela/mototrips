@@ -1,4 +1,4 @@
-<?php /** @var list<string> $pending @var array<string,bool> $checks */ $layout = 'layouts.app'; $bodyClass = 'page'; ?>
+<?php /** @var list<string> $pending @var int $segments @var ?int $dataFile @var array<string,bool> $checks */ $layout = 'layouts.app'; $bodyClass = 'page'; ?>
 <main id="main" class="page__main">
     <p class="page__kicker">Jen pro správce</p>
     <h1 class="page__title">Správa</h1>
@@ -11,6 +11,19 @@
             <button class="btn btn--accent" type="submit">Aktualizovat databázi</button>
             <?php else: ?>
             <p>Databáze je aktuální.</p>
+            <?php endif; ?>
+        </form>
+    </section>
+    <section class="page__section" aria-labelledby="data-title">
+        <h2 id="data-title" class="page__subtitle">Data silnic a míst</h2>
+        <form class="card form" method="post" action="<?= e(url('/sprava/data')) ?>">
+            <?= csrf_field() ?>
+            <p>V databázi je teď <?= e(number_format($segments, 0, ',', ' ')) ?> zábavných úseků.</p>
+            <?php if ($dataFile !== null): ?>
+            <p>Připravený soubor <code>mototrips-data.sql.gz</code> z <?= e(date('j. n. Y H:i', $dataFile)) ?>. Import nahradí silnice a místa, účty a uložené trasy nechá být. Může trvat i pár minut.</p>
+            <button class="btn btn--accent" type="submit">Naimportovat data</button>
+            <?php else: ?>
+            <p>Nová data nahraj přes FTP do <code>storage/dataset/mototrips-data.sql.gz</code> a obnov stránku.</p>
             <?php endif; ?>
         </form>
     </section>

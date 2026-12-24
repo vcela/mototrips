@@ -55,7 +55,7 @@ Hlavní web má docroot `public/` a jeho `.htaccess` pouští existující slož
 5. Ověř verzi PHP (≥ 8.2) a rozšíření `pdo_mysql`, `curl`, `mbstring`, `json`, `gd` v administraci WebGlobe. Po přihlášení je zkontroluje i stránka `/sprava`.
 6. DB: buď samostatná databáze, nebo stejná jako cestopisy (tabulky mají prefix `mt_`). První migraci (`migrations/001_*.sql`) spusť v phpMyAdminu a do `mt_migrations` vlož název souboru. Další spustíš tlačítkem na stránce `/sprava`.
 7. Správce: vygeneruj hash lokálně (`php -r "echo password_hash('heslo', PASSWORD_DEFAULT);"`) a vlož řádek do `mt_users` v phpMyAdminu.
-8. Data silnic a míst: v phpMyAdminu naimportuj `mototrips-data.sql.gz` (jak vznikne, viz Aktualizace dat silnic).
+8. Data silnic a míst: nahraj `mototrips-data.sql.gz` do `storage/dataset/` a naimportuj tlačítkem na `/sprava` (jak vznikne, viz Aktualizace dat silnic).
 9. HSTS zapni (`HSTS=1`) až po ověření, že HTTPS běží.
 
 ### Aktualizace aplikace
@@ -84,13 +84,13 @@ cd ../.. && php bin/import-dataset.php
 
 Pokrytí: ČR, Slovensko, Rakousko, Slovinsko, severní Itálie, Švýcarsko, Chorvatsko, Rumunsko, Bavorsko, Bádensko-Württembersko, Sasko, jižní Polsko a francouzské Alpy s Provence. Další stát: přidej extrakt do `download_extracts.py` a doplň text v `app/Views/planner/help.php` (mapa pokrytí se překreslí sama). Zpracování čte 3 extrakty najednou (`--jobs`), na každý počítej až ~3 GB RAM. Mezivýsledky `data/*.edges.pickle` smaž, když ve skriptu změníš filtry nebo váhy zatáček.
 
-**Na Webglobe** (bez příkazové řádky) se přenáší hotový soubor pro phpMyAdmin. Vytvoří se lokálně v Git Bash, nahradí obsah obou tabulek a ostatních se nedotkne:
+**Na Webglobe** (bez příkazové řádky) se přenáší hotový soubor. Vytvoří se lokálně v Git Bash, nahradí obsah obou tabulek a ostatních se nedotkne:
 
 ```bash
 (echo "TRUNCATE mt_road_segments; TRUNCATE mt_pois;"; mariadb-dump -u root --no-create-info --complete-insert --skip-add-locks --skip-triggers --default-character-set=utf8mb4 mototrips mt_road_segments mt_pois) | gzip -9 > storage/dataset/mototrips-data.sql.gz
 ```
 
-V phpMyAdminu vyber databázi, Import, zvol `mototrips-data.sql.gz` a spusť.
+Nahraj ho přes FTP do `storage/dataset/` ve složce aplikace a na `/sprava` klikni na „Naimportovat data“. Když import selže, zůstanou původní data. Náhradní cesta: import souboru v phpMyAdminu.
 
 ## Provoz
 

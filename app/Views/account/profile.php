@@ -54,7 +54,7 @@ $action = e(url('/profil'));
                 <dt>Co tě baví</dt><dd>zatáčky <?= (int) ($settings['prefs']['curves'] ?? 0) ?>, kopce <?= (int) ($settings['prefs']['hills'] ?? 0) ?>, výhledy <?= (int) ($settings['prefs']['views'] ?? 0) ?> ze 100</dd>
             </dl>
             <p class="form__help">Zapamatuje se vždycky to, co jsi použil(a) naposledy.</p>
-            <form method="post" action="<?= $action ?>"><?= csrf_field() ?><button class="btn btn--outline btn--small" name="akce" value="nastaveni">Zapomenout nastavení</button></form>
+            <form data-forget-plan method="post" action="<?= $action ?>"><?= csrf_field() ?><button class="btn btn--outline btn--small" name="akce" value="nastaveni">Zapomenout nastavení</button></form>
             <?php else: ?>
             <p>Zatím nic. Jakmile vygeneruješ trasu, plánovač si zapamatuje start, délku i to, co tě baví.</p>
             <?php endif; ?>
@@ -97,7 +97,7 @@ $action = e(url('/profil'));
     <?php if ($user['role'] !== 'owner'): ?>
     <details class="danger">
         <summary>Smazat účet</summary>
-        <form class="form" method="post" action="<?= $action ?>">
+        <form class="form" data-forget-plan method="post" action="<?= $action ?>">
             <?= csrf_field() ?>
             <p>Smaže se hned a natrvalo: účet, uložené trasy, zápisy, hodnocení i hlasy.</p>
             <div class="form__field">

@@ -89,6 +89,13 @@ final class RouteRepository
         return $row['share_token'];
     }
 
+    /** @return array<string,string> generated trip id => token of my newest saved trips, so the planner knows which ones are saved */
+    public static function savedTokens(int $userId): array
+    {
+        $rows = self::rows('SELECT source_id, share_token FROM mt_routes WHERE user_id = ? AND source_id IS NOT NULL ORDER BY id DESC LIMIT 100', [$userId]);
+        return array_column($rows, 'share_token', 'source_id');
+    }
+
     public static function countFor(int $userId): int
     {
         return (int) self::rows('SELECT COUNT(*) AS n FROM mt_routes WHERE user_id = ?', [$userId])[0]['n'];

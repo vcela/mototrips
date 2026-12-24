@@ -44,6 +44,7 @@ return static function (Router $r): void {
     $r->get('/statistiky', [AdminController::class, 'stats']);
     $r->get('/sprava', [AdminController::class, 'index']);
     $r->post('/sprava', [AdminController::class, 'migrate']);
+    $r->post('/sprava/data', [AdminController::class, 'importData']);
 
     $r->get('/api/segments', [ApiController::class, 'segments']);
     $r->get('/api/pois', [ApiController::class, 'pois']);

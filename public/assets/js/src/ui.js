@@ -33,11 +33,11 @@
 
     // GET without data, POST with JSON when data is given.
     async function api(path, data) {
-        const opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
+        // The token goes with GET too: place search and photos spend API credits, so the server asks for it.
+        const opts = { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-CSRF-Token': body.dataset.csrf || '' } };
         if (data) {
             opts.method = 'POST';
             opts.headers['Content-Type'] = 'application/json';
-            opts.headers['X-CSRF-Token'] = body.dataset.csrf || '';
             opts.body = JSON.stringify(data);
         }
         const res = await fetch(body.dataset.api + path, opts);
@@ -131,11 +131,17 @@
         } catch (e) { el.remove(); }
     }
 
-    window.MT = { $, $$, esc, icon, fmtKm, fmtTime, decodePolyline, api, stat, addBaseLayer, initShare, stars, POI_ICON };
+    window.MT = { $, $$, esc, icon, fmtKm, fmtTime, decodePolyline, api, stat, addBaseLayer, initShare, stars, POI_ICON, PLAN_KEY: 'mototrips-plan-1' };
 
     $$('[data-share]').forEach((box) => initShare(box));
     $$('[data-stars]').forEach((el) => stars(el, el.dataset.stars, el.dataset.name, JSON.parse(el.dataset.summary || 'null')));
     $$('[data-flash-close]').forEach((b) => b.addEventListener('click', () => b.parentElement.remove()));
+
+    // The planner keeps the last plan in this browser. Logging out must not leave it (and the start) to the next person.
+    $$('[data-forget-plan]').forEach((f) => f.addEventListener('submit', () => {
+        window.MT.forgetPlan = true;
+        try { localStorage.removeItem(window.MT.PLAN_KEY); } catch (e) { /* storage is off */ }
+    }));
 
     // ---------------------------------------------------------------- mobile menu
 

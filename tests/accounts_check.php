@@ -46,6 +46,7 @@ $ok(RouteRepository::save($trip['id'], $a) === null, 'an unknown trip cannot be 
 RouteRepository::remember($trip, ['target_type' => 'km', 'target_value' => 40]);
 $t1 = (string) RouteRepository::save($trip['id'], $a);
 $ok($t1 !== '' && RouteRepository::save($trip['id'], $a) === $t1, 'saving twice gives the same trip');
+$ok(RouteRepository::savedTokens($a) === [$trip['id'] => $t1] && RouteRepository::savedTokens($b) === [], 'the planner knows my saved trips only');
 $anon = (string) RouteRepository::save($trip['id'], null);
 $ok($anon !== $t1 && RouteRepository::save($trip['id'], null) === $anon, 'anonymous sharing has its own trip');
 $row = RouteRepository::byToken($t1);

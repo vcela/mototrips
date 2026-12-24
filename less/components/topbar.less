@@ -96,9 +96,15 @@
 
         &[aria-current] { color: @color-accent; }
         &--button { background: none; border: 0; cursor: pointer; }
-        &--cta { background: @color-accent; color: @color-ink; &:hover, &:focus-visible { background: @color-accent-soft; color: @color-ink; } }
+        &--cta {
+            margin-right: @space-2;
+            background: @color-accent;
+            &, &[aria-current] { color: @color-ink; font-weight: 700; }
+            &:hover, &:focus-visible { background: @color-accent-soft; color: @color-ink; }
+        }
+        &--outline { color: @color-accent; box-shadow: inset 0 0 0 2px @color-accent; &:hover, &:focus-visible { color: @color-accent-soft; } }
 
-        @media (max-width: @bp-menu - 1) { width: 100%; min-height: 50px; font-size: 16px; color: @color-paper; &--cta { color: @color-ink; justify-content: center; margin-top: @space-2; } }
+        @media (max-width: @bp-menu - 1) { width: 100%; min-height: 50px; font-size: 16px; color: @color-paper; &--cta, &--outline { justify-content: center; margin: @space-2 0; } &--cta { color: @color-ink; } &--outline { color: @color-accent; } }
     }
 }
 

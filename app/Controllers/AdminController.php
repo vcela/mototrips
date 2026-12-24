@@ -7,8 +7,11 @@ namespace App\Controllers;
 use App\Core\Csrf;
 use App\Core\Request;
 use App\Core\Response;
+use App\Core\Session;
 use App\Services\Auth\Auth;
+use App\Services\Data\DatasetImport;
 use App\Services\Data\Migrator;
+use App\Services\Data\SegmentRepository;
 use App\Services\Stats\Stats;
 use App\Services\Stats\StatsReport;
 
@@ -37,6 +40,8 @@ final class AdminController extends Controller
         return $this->view('admin.index', [
             'title'   => 'Správa',
             'pending' => Migrator::pending(),
+            'segments' => SegmentRepository::count(),
+            'dataFile' => is_file(DatasetImport::file()) ? (int) filemtime(DatasetImport::file()) : null,
             'checks'  => [
                 'PHP ' . PHP_VERSION . ' (potřeba 8.2+)' => PHP_VERSION_ID >= 80200,
                 'Kreslení náhledů tras (rozšíření gd)' => function_exists('imagettftext'),
@@ -63,6 +68,28 @@ final class AdminController extends Controller
             } catch (\PDOException $e) {
                 error_log((string) $e);
                 $this->flash('Aktualizace databáze selhala: ' . $e->getMessage(), 'error');
+            }
+        }
+        return Response::redirect(url('/sprava'), 303);
+    }
+
+    public function importData(Request $request): Response
+    {
+        if ($deny = $this->ownerOnly('/sprava')) {
+            return $deny;
+        }
+        if (Csrf::check($request)) {
+            // Finish even when the hosting's proxy or the browser gives up waiting.
+            ignore_user_abort(true);
+            set_time_limit(300);
+            Session::close();
+            try {
+                $n = DatasetImport::run();
+                $this->flash(sprintf('Data jsou naimportovaná: %s silnic a %s míst.',
+                    number_format($n['mt_road_segments'], 0, ',', ' '), number_format($n['mt_pois'], 0, ',', ' ')));
+            } catch (\Throwable $e) {
+                error_log((string) $e);
+                $this->flash('Import dat selhal, zůstala původní data: ' . mb_substr($e->getMessage(), 0, 300), 'error');
             }
         }
         return Response::redirect(url('/sprava'), 303);

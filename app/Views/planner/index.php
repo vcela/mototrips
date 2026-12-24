@@ -22,6 +22,7 @@ $jsonLd = [
 <main id="main" class="planner"
       data-base="<?= e(url('/')) ?>"
       data-settings="<?= e($settings ? (string) json_encode($settings, JSON_UNESCAPED_UNICODE) : '') ?>"
+      data-saved-trips="<?= e((string) json_encode($savedTrips, JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES)) ?>"
       data-mapy-key="<?= e($mapyKey) ?>"
       data-avg-kmh="<?= e((string) $avgKmh) ?>">
     <div class="planner__map" id="map" role="region" aria-label="Mapa"></div>

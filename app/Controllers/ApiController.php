@@ -100,14 +100,20 @@ final class ApiController extends Controller
         $this->remember($request, $routes);
         if ($user = Auth::user()) {
             $label = trim((string) $request->input('start_label', ''));
-            Accounts::saveSettings($user['id'], [
+            $settings = [
                 'mode'         => $mode,
                 'start'        => ['lat' => $start[0], 'lng' => $start[1], 'label' => mb_substr($label, 0, 120)],
                 'target_type'  => $request->input('target_type') === 'km' ? 'km' : 'time',
                 'target_value' => (float) $request->input('target_value', 0),
                 'prefs'        => $prefs,
                 'avoid'        => $avoid,
-            ]);
+            ];
+            try {
+                Accounts::saveSettings($user['id'], $settings);
+            } catch (\PDOException $e) {
+                // Remembering the form must not cost the rider the finished trips (e.g. before migration 002).
+                error_log((string) $e);
+            }
         }
         return Response::json(['target_km' => round($targetM / 1000), 'routes' => $routes]);
     }
